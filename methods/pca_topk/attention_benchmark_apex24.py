@@ -133,6 +133,7 @@ def micro_benchmark_pca_topk(cache, prompt_keys, top_r, top_k, num_layers, timer
     timers.start('total')
     for i in range(num_gen_steps):
         for layer in range(num_layers):
+            torch.cuda.synchronize()
             timers.start('qk-gen')
             # generative_query = torch.rand(bs, num_heads, 1, head_dim, device='cuda', dtype=dtype)
             # generative_key = torch.rand(bs, num_heads, 1, head_dim, device='cuda', dtype=dtype)
@@ -193,6 +194,7 @@ def micro_benchmark_pca_topk(cache, prompt_keys, top_r, top_k, num_layers, timer
             timers.start('reshape-output')
             attn_output = attn_output.view(num_heads, bs, 1, head_dim).transpose(0, 1).transpose(1, 2).contiguous()
             timers.stop('reshape-output')
+            torch.cuda.synchronize()
     timers.stop('total')
 
 
